@@ -2,8 +2,11 @@ services:
   - type: web
     name: roo-routing
     runtime: static
-    buildCommand: ""
-    staticPublishPath: .
+    buildCommand: mkdir -p public && cp index.html app.js rules.js public/
+    staticPublishPath: ./public
+    envVars:
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
     headers:
       - path: /*
         name: X-Content-Type-Options
