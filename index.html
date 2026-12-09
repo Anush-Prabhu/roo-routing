@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bridge — reachable care</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1915;
+      --muted: #4a453c;
+      --line: #d9d2c5;
+      --paper: #f7f4ee;
+      --card: #fffdf9;
+      --accent: #0f6e6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 400 1rem/1.45 "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    button, input { font: inherit; }
+    button { min-block-size: 2.25rem; min-inline-size: 2.25rem; }
+    .app { max-width: 68rem; margin: 0 auto; padding: 1rem; }
+    header { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: baseline; justify-content: space-between; }
+    h1 { font-size: 1.4rem; font-weight: 500; margin: 0; }
+    .mock {
+      margin: 0;
+      padding: 0.2rem 0.55rem;
+      border: 2px solid #8a3b12;
+      border-radius: 999px;
+      color: #8a3b12;
+      font-size: 0.85rem;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(14rem, 18rem) 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    aside, .panel-body, .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 0.6rem;
+    }
+    aside { padding: 1rem; align-self: start; }
+    aside h2 { margin: 0.2rem 0; font-size: 1.15rem; font-weight: 500; }
+    .id { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.75rem; margin: 0.8rem 0; }
+    dt { color: var(--muted); }
+    dd { margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0; margin: 0.4rem 0 0; list-style: none; }
+    .chips li { border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.5rem; font-size: 0.85rem; }
+    .tabs { display: flex; gap: 0.25rem; overflow-x: auto; }
+    #steps button {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 0.55rem 0.8rem 0.7rem;
+      color: var(--muted);
+      cursor: pointer;
+      flex: none;
+    }
+    [aria-selected="true"] { color: var(--accent); }
+    [aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0.4rem 0;
+      border-block-end: 3px solid var(--accent);
+    }
+    .panel-body { padding: 1rem; }
+    h2.step { margin: 0 0 0.4rem; font-size: 1.25rem; font-weight: 500; }
+    .lede { margin-top: 0; color: var(--muted); }
+    .grid { display: grid; gap: 0.75rem; }
+    .card { padding: 0.9rem 1rem; }
+    .card h3 { margin: 0; font-size: 1.05rem; font-weight: 500; }
+    .kind { margin: 0.15rem 0 0.5rem; color: var(--muted); }
+    .status { font-weight: 500; margin: 0.35rem 0; }
+    .status::before {
+      content: "";
+      display: inline-block;
+      inline-size: 0.7rem;
+      block-size: 0.7rem;
+      margin-inline-end: 0.4rem;
+      vertical-align: -0.05rem;
+    }
+    .status-Blocked::before { background: currentColor; }
+    .status-Unverified::before { border: 2px solid currentColor; border-radius: 50%; }
+    .status-Conditional::before { background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .status-Feasible::before { content: "✓"; inline-size: auto; block-size: auto; background: none; }
+    .facts { color: var(--muted); font-size: 0.92rem; }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; margin: 0.5rem 0 1rem; }
+    label { display: inline-flex; gap: 0.4rem; align-items: center; }
+    .check { margin: 0.25rem 0; }
+    .check .mark { font-weight: 500; }
+    .email {
+      white-space: pre-wrap;
+      font-family: inherit;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 0.4rem;
+      padding: 0.8rem;
+    }
+    .warn { border-color: #8a3b12; }
+    #print-root { display: none; }
+    @media (max-width: 800px) {
+      .shell, .columns { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .app { display: none !important; }
+      #print-root {
+        display: block !important;
+        color: #000;
+        background: #fff;
+        padding: 0.5in;
+        max-width: 40rem;
+      }
+      #print-root h2 { font-size: 1.4rem; font-weight: 500; margin-bottom: 0.25rem; }
+      #print-root ul { padding-left: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Bridge</h1>
+      <p class="mock">Synthetic example. Not a real patient.</p>
+    </header>
+    <div class="shell">
+      <aside aria-label="Patient context">
+        <p class="id">PT-002184 · synthetic</p>
+        <h2>Maria R.</h2>
+        <dl>
+          <dt>Age</dt><dd>34</dd>
+          <dt>ZIP</dt><dd>21205</dd>
+          <dt>Language</dt><dd>Spanish</dd>
+          <dt>Insurance</dt><dd>Medicaid · Priority Partners</dd>
+          <dt>PHQ-9</dt><dd>14</dd>
+          <dt>GAD-7</dt><dd>16</dd>
+          <dt>ASAM</dt><dd>Level 1</dd>
+        </dl>
+        <p>Need: outpatient therapy.</p>
+        <p>Works days. No reliable car. Private space for virtual care is unknown.</p>
+        <h3>Barriers on the record</h3>
+        <ul class="chips">
+          <li>Transportation</li>
+          <li>Childcare</li>
+          <li>Evening shift</li>
+        </ul>
+      </aside>
+      <main>
+        <div class="tabs" focusgroup="tablist nomemory" aria-label="Care steps" id="steps">
+          <button type="button" id="tab-intake" aria-selected="true" focusgroupstart>1 Intake</button>
+          <button type="button" id="tab-programs">2 Programs</button>
+          <button type="button" id="tab-detail">3 Program detail</button>
+          <button type="button" id="tab-next">4 Next step</button>
+        </div>
+        <div role="tabpanel" id="panel-intake" aria-labelledby="tab-intake" tabindex="0">
+          <div class="panel-body">
+            <h2 class="step">Intake</h2>
+            <p class="lede">One fictional Maryland outpatient case. Scores and barriers are context. They do not by themselves make a program reachable.</p>
+            <div class="grid">
+              <section class="card">
+                <h3>Clinical</h3>
+                <p>Primary concern: anxiety and depression. Recommended level on record: ASAM 1. The clinician requested outpatient therapy.</p>
+              </section>
+              <section class="card">
+                <h3>Coverage and life</h3>
+                <p>Maryland Medicaid, Priority Partners. Income band on record: under 138% FPL. Household size 3. Works during the day.</p>
+              </section>
+              <section class="card">
+                <h3>Unknown before any program is judged</h3>
+                <ul>
+                  <li>Private space for a virtual session.</li>
+                  <li>Which programs have a confirmed payment route and a new-patient opening.</li>
+                  <li>A ride for every evening visit.</li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </div>
+        <div role="tabpanel" id="panel-programs" aria-labelledby="tab-programs" hidden="until-found"></div>
+        <div role="tabpanel" id="panel-detail" aria-labelledby="tab-detail" hidden="until-found"></div>
+        <div role="tabpanel" id="panel-next" aria-labelledby="tab-next" hidden="until-found"></div>
+      </main>
+    </div>
+  </div>
+  <article id="print-root"></article>
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
